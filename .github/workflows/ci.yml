@@ -36,6 +36,21 @@ jobs:
       - run: pip install pip-audit
       - run: pip-audit --strict .
 
+  helm:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: deploy/helm
+    steps:
+      - uses: actions/checkout@v7
+      # Helm is preinstalled on ubuntu-latest.
+      - run: helm lint --strict llm-finops-gateway
+      - run: helm lint --strict llm-finops-gateway -f llm-finops-gateway/ci/all-on-values.yaml
+      - run: helm template ci llm-finops-gateway
+      - run: helm template ci llm-finops-gateway -f llm-finops-gateway/ci/all-on-values.yaml
+      - name: replicaCount 2 with SQLite on a volume must fail
+        run: "! helm template ci llm-finops-gateway --set replicaCount=2"
+
   docker:
     runs-on: ubuntu-latest
     needs: test

@@ -99,3 +99,75 @@ covers a disposable Azure OpenAI resource for testing.
   the problem, not the teams.
 - `rate(lfg_requests_total{outcome="unpriced"}[1h]) > 0`: somebody is trying a model that is
   not in the price book; usually a sign that a team wants something and should ask.
+
+## Deploying on Kubernetes with Helm
+
+A minimal Helm chart is available at
+[`deploy/helm/llm-finops-gateway/`](../deploy/helm/llm-finops-gateway/) covering a `Deployment`,
+`Service`, `Secret` (for `LFG_DATABASE_URL` and the upstream provider API key), a
+`PersistentVolumeClaim` for the SQLite ledger, an optional `ConfigMap` mounted at `/app/config`
+(`pricing.yaml`, `policies.yaml`, `keys.yaml`), and an optional Prometheus `ServiceMonitor` for
+`/metrics`. The design choices are in [ADR-0038](adr/0038-a-helm-chart-for-one-gateway.md).
+
+Without `config.enabled` the pod uses the price book, policies and empty `keys.yaml` shipped in
+the image. With an empty `keys.yaml`, every request gets `401` in `api_key` mode, so a real
+deployment sets `config.enabled: true` and provides all three files (see `config/` in this
+repository for their format).
+
+### Quick install
+
+Override the provider, database URL, API key and config files in a custom `values.yaml`:
+
+```yaml
+replicaCount: 2
+
+env:
+  LFG_PROVIDER: openai_compat
+  LFG_OPENAI_COMPAT_BASE_URL: "https://api.openai.com/v1"
+
+secret:
+  databaseUrl: "postgresql+psycopg://gateway:secret@postgres:5432/gateway"
+  providerApiKeyEnvName: "LFG_OPENAI_COMPAT_API_KEY"
+  providerApiKey: "sk-..."
+
+persistence:
+  enabled: false   # the ledger is in PostgreSQL
+
+config:
+  enabled: true
+  pricing.yaml: |
+    # full price book: version, currency, models
+  policies.yaml: |
+    # teams and budgets
+  keys.yaml: |
+    # key hashes from `llm-finops-gateway keys new`
+
+serviceMonitor:
+  enabled: true
+```
+
+Install the chart:
+
+```bash
+helm install llm-finops-gateway ./deploy/helm/llm-finops-gateway -f values.yaml
+```
+
+Notes:
+
+- `LFG_PROVIDER: openai_compat` needs `LFG_OPENAI_COMPAT_BASE_URL` as well, or the gateway does
+  not start.
+- The image tag defaults to `v` plus the chart's `appVersion` (`v0.5.3`), the tag the release
+  workflow publishes. Set `image.tag` to pin another release.
+- With `persistence.enabled: true` (the default) the ledger is SQLite on a `ReadWriteOnce`
+  volume. The Deployment then uses the `Recreate` strategy, so an upgrade stops the old pod
+  before the new one starts and the two never share `gateway.db`. Expect a short gap during
+  `helm upgrade`. The chart refuses to render `replicaCount` above 1 together with
+  `persistence.enabled`.
+- For multi-replica deployments (`replicaCount > 1`), use PostgreSQL in `secret.databaseUrl`
+  instead of SQLite, set `persistence.enabled: false`, and prefer a pre-created Secret via
+  `secret.existingSecret` (keys `database-url` and `provider-api-key`) over secrets in a values
+  file. Rate limits stay per replica, as noted under
+  [Reference deployment on Azure](#reference-deployment-on-azure) above (ADR-0008).
+- An empty database is migrated when the gateway starts. When upgrading to a release with a new
+  schema revision, run `llm-finops-gateway ledger migrate` first (see
+  [database.md](database.md)).

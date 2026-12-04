@@ -1,0 +1,7 @@
+# Used by the helm job in .github/workflows/ci.yml: renders the optional templates.
+config:
+  enabled: true
+secret:
+  existingSecret: llm-finops-gateway-secrets
+serviceMonitor:
+  enabled: true

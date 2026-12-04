@@ -1,0 +1,81 @@
+replicaCount: 1
+image:
+  repository: ghcr.io/andraskelle/llm-finops-gateway
+  pullPolicy: IfNotPresent
+  # Defaults to "v" + the chart appVersion, the published tag (v0.5.3); pin a release tag
+  # rather than "latest".
+  tag: ""
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+serviceAccount:
+  create: true
+  # The gateway does not call the Kubernetes API.
+  automount: false
+  annotations: {}
+  name: ""
+podAnnotations: {}
+podLabels: {}
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+service:
+  type: ClusterIP
+  port: 8080
+# Plain LFG_* settings. Ollama needs no credentials and is always available; for
+# openai_compat set LFG_PROVIDER and LFG_OPENAI_COMPAT_BASE_URL together, or the gateway
+# does not start.
+env:
+  LFG_PROVIDER: "ollama"
+  LFG_AUTH_MODE: "api_key"
+  LFG_PRICING_PATH: "/app/config/pricing.yaml"
+  LFG_POLICIES_PATH: "/app/config/policies.yaml"
+  LFG_KEYS_PATH: "/app/config/keys.yaml"
+# Config files mounted at /app/config. Disabled by default: the image ships the project's
+# price book, policies and an empty keys.yaml (every request gets 401 in api_key mode until
+# keys are added). When enabled, all three files below replace the image's copies, so give
+# complete files; the price book needs version, currency and models, and a model that is
+# not listed is rejected.
+config:
+  enabled: false
+  pricing.yaml: |
+    version: "1"
+    currency: USD
+    models: {}
+  policies.yaml: |
+    version: "1"
+    defaults: {}
+    teams: {}
+  keys.yaml: |
+    version: "1"
+    keys: []
+secret:
+  existingSecret: ""
+  databaseUrl: "sqlite:////data/gateway.db"
+  providerApiKeyEnvName: "LFG_OPENAI_COMPAT_API_KEY"
+  providerApiKey: ""
+# Keeps the SQLite ledger across pod restarts. Without it the ledger lives in an emptyDir and
+# every restart loses recorded costs and budget counters. Not needed with PostgreSQL.
+persistence:
+  enabled: true
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 1Gi
+serviceMonitor:
+  enabled: false
+  interval: 30s
+  scrapeTimeout: 10s
+  path: /metrics
+  labels: {}
+resources: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}

@@ -1,0 +1,15 @@
+{{- if .Values.config.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "llm-finops-gateway.fullname" . }}-config
+  labels:
+    {{- include "llm-finops-gateway.labels" . | nindent 4 }}
+data:
+  pricing.yaml: |
+{{ index .Values.config "pricing.yaml" | indent 4 }}
+  policies.yaml: |
+{{ index .Values.config "policies.yaml" | indent 4 }}
+  keys.yaml: |
+{{ index .Values.config "keys.yaml" | indent 4 }}
+{{- end }}

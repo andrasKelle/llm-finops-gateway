@@ -57,12 +57,14 @@ examples/          OpenAI SDK examples (python/chat.py, typescript/chat.ts); cla
                    docs Q&A through the gateway); grafana/ dashboard JSON
 deploy/azure/      main.bicep + openai-role.bicep + keys.sh + db_roles.py + README: Container Apps + PostgreSQL + Key Vault (keys.yaml there is git-ignored);
                    litellm.bicep + litellm-deploy.sh + push-config.sh + litellm.config.yaml: the LiteLLM direction next to it
+deploy/helm/       llm-finops-gateway/: Helm chart for one gateway (ADR-0038): SQLite on a volume by default (one replica,
+                   `Recreate`), image tag `v<appVersion>`; `appVersion` follows the release, `tests/test_helm_chart.py` checks it
 docs/database.md   ledger engines, schema, PostgreSQL roles (lfgadmin/lfg_app/lfg_reporting), operations
 docs/images/       README images; diagrams.py draws architecture.svg and architecture-litellm.svg
                    (`python docs/images/diagrams.py`, needs the [demo] extra)
 docs/              architecture.md, deployment.md, azure-setup.md, testing-plan.md, comparison.md,
-                   litellm.md, adr/0001..0037
-tests/             one test module per source module, 321 tests (+4 PostgreSQL tests when LFG_TEST_DATABASE_URL is set;
+                   litellm.md, adr/0001..0038
+tests/             one test module per source module, 322 tests (+4 PostgreSQL tests when LFG_TEST_DATABASE_URL is set;
                    the 33 LiteLLM plugin tests skip without the [litellm] extra), FakeProvider in conftest.py
 ```
 
@@ -183,7 +185,7 @@ Bias toward caution over speed; for trivial tasks use judgment.
 - `make check` must be green before any commit: ruff (lint + format), mypy `--strict` on
   `src` and `tests`, pytest. Pre-commit is installed by `make install`.
 - Every module has a test module; new behaviour comes with a test in the same change.
-- Every design decision gets an ADR in `docs/adr/` (next number: 0038). ADR-0009 (evaluation
+- Every design decision gets an ADR in `docs/adr/` (next number: 0039). ADR-0009 (evaluation
   replay) is Proposed, not implemented.
 - Decimal for money everywhere; never float.
 - A schema change is a new revision in `migrations/versions` plus the same change in the models
@@ -235,7 +237,7 @@ with one finding, the Haiku price above 100K prompt tokens (ADR-0037).
 
 ## CI and release state
 
-Workflows: `ci` (ruff, mypy, pytest on 3.11 and 3.12, pip-audit, Docker build), `cla`,
+Workflows: `ci` (ruff, mypy, pytest on 3.11 and 3.12, pip-audit, Helm chart lint and render, Docker build), `cla`,
 `release` (tag `v*.*.*` -> wheel + sdist + GHCR image for amd64 and arm64 + GitHub Release +
 PyPI through a trusted publisher in the `pypi` environment, no token; `workflow_dispatch` with a
 tag rebuilds that tag's image only), Dependabot (pip,
@@ -297,5 +299,5 @@ Fixed and merged on 2026-10-28 (PRs #6 and #8), all green since:
 Repository settings: Workflow permissions "Read and write" (needed by `cla` and `release`);
 automatic deletion of merged head branches is on; Discussions, topics, Dependabot alerts and
 private vulnerability reporting are on since 2026-11-13; branch protection on `main` since the
-same day: pull request required, the `ci` checks (test 3.11, test 3.12, audit, docker) required,
+same day: pull request required, the `ci` checks (test 3.11, test 3.12, audit, docker, and helm since 2026-12-10) required,
 enforced for admins, no force pushes or deletions.

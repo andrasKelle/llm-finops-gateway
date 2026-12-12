@@ -287,18 +287,18 @@ class FinOpsPlugin(CustomLogger):
         defaults = _key_defaults(user_api_key_dict)
         pinned = _key_block(user_api_key_dict).get("pin") is True
         if pinned:
-            for field, header, noun in (
+            for kind, header, noun in (
                 ("project", "x-project", "project"),
                 ("use_case", "x-use-case", "use case"),
             ):
-                own, sent = defaults.get(field), headers.get(header)
+                own, sent = defaults.get(kind), headers.get(header)
                 if own and sent and sent != own:
                     alias = getattr(user_api_key_dict, "key_alias", None)
                     raise HTTPException(
                         status_code=403,
                         detail=_spoken(
                             {
-                                "error": f"{field}_not_allowed",
+                                "error": f"{kind}_not_allowed",
                                 "message": f"key '{alias}' may only be used for {noun} "
                                 f"'{own}', not '{sent}'",
                                 "team": team,

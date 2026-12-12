@@ -25,6 +25,9 @@ jobs:
           path-to-document: "https://github.com/andrasKelle/llm-finops-gateway/blob/main/CLA.md"
           branch: "cla-signatures"
           allowlist: "andrasKelle,dependabot[bot]"
+          # The action locks a pull request on every close, merged or not; a contributor who
+          # closes and reopens one can then no longer comment and the check fails.
+          lock-pullrequest-aftermerge: false
           custom-notsigned-prcomment: >
             Thanks for the pull request. Before it can be merged you need to accept the
             Contributor License Agreement by commenting the sentence below.

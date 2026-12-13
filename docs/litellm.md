@@ -12,7 +12,7 @@ will become the plugin's user guide.
 ## Install
 
 ```bash
-pip install "llm-finops-gateway[litellm]"      # pins LiteLLM to the tested minor version
+pip install "llm-finops-gateway[litellm]"   # LiteLLM 1.108 to 1.112, tested on both ends
 ```
 
 In the proxy config, register the plugin instance (an instance, not the class):

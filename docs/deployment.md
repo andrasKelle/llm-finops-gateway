@@ -156,7 +156,7 @@ Notes:
 
 - `LFG_PROVIDER: openai_compat` needs `LFG_OPENAI_COMPAT_BASE_URL` as well, or the gateway does
   not start.
-- The image tag defaults to `v` plus the chart's `appVersion` (`v0.5.3`), the tag the release
+- The image tag defaults to `v` plus the chart's `appVersion` (`v0.5.4`), the tag the release
   workflow publishes. Set `image.tag` to pin another release.
 - With `persistence.enabled: true` (the default) the ledger is SQLite on a `ReadWriteOnce`
   volume. The Deployment then uses the `Recreate` strategy, so an upgrade stops the old pod

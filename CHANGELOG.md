@@ -7,12 +7,23 @@ is called out here.
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-13
+
+A Helm chart, the compact route behind the plugin, and LiteLLM up to 1.112. No schema revision:
+a database migrated for 0.5.0 needs nothing.
+
 ### Added
 - A minimal Helm chart in `deploy/helm/llm-finops-gateway/`: Deployment, Service, Secret,
   PersistentVolumeClaim for the SQLite ledger, optional ConfigMap for the config files and
   optional Prometheus ServiceMonitor; documented in `docs/deployment.md` and ADR-0038 (#107).
   The default image tag is `v<appVersion>`; with the SQLite ledger on a volume the Deployment
   uses `Recreate` and the chart refuses more than one replica. CI lints and renders the chart.
+
+### Changed
+- The `[litellm]` extra allows LiteLLM `>=1.108,<1.113` (was `<1.109`). The plugin's routes were
+  run on a proxy with LiteLLM 1.112.6 against a fake upstream, with the same results as on
+  1.108.0: chat completions, `/v1/messages` (plain and streamed, with cache tokens),
+  `/v1/responses` and `/v1/responses/compact`. The example image stays pinned to 1.108.0.
 
 ### Fixed
 - LiteLLM plugin: `/v1/responses/compact` passed through without attribution, allow-list,
@@ -407,7 +418,8 @@ First public release.
   results, comparison with existing gateways, ADRs 0001 to 0009, CONTRIBUTING, GOVERNANCE,
   CODE_OF_CONDUCT, SECURITY, CLA, MAINTAINERS.
 
-[Unreleased]: https://github.com/andrasKelle/llm-finops-gateway/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/andrasKelle/llm-finops-gateway/compare/v0.5.4...HEAD
+[0.5.4]: https://github.com/andrasKelle/llm-finops-gateway/releases/tag/v0.5.4
 [0.5.3]: https://github.com/andrasKelle/llm-finops-gateway/releases/tag/v0.5.3
 [0.5.2]: https://github.com/andrasKelle/llm-finops-gateway/releases/tag/v0.5.2
 [0.5.1]: https://github.com/andrasKelle/llm-finops-gateway/releases/tag/v0.5.1

@@ -57,6 +57,8 @@ VS Code shows the message of a `403` and the whole body of a `400`, after five r
 GitHub Copilot CLI sends no custom
 headers, so give its LiteLLM key the project and the use case in the key metadata; VS Code's
 Custom Endpoint provider can set `X-Project` and `X-Use-Case` per model with `requestHeaders`.
+`/v1/responses/compact` runs the same checks and is settled the same way (ADR-0039); it has no
+`max_output_tokens`, so the budget's `reserve_output_tokens` stands in for the output.
 Other call types (embeddings, images, audio) pass through without the plugin.
 
 Headers on every settled non-streaming response: `X-FinOps-Request-Id` (prefix `lt-`),

@@ -63,9 +63,9 @@ docs/database.md   ledger engines, schema, PostgreSQL roles (lfgadmin/lfg_app/lf
 docs/images/       README images; diagrams.py draws architecture.svg and architecture-litellm.svg
                    (`python docs/images/diagrams.py`, needs the [demo] extra)
 docs/              architecture.md, deployment.md, azure-setup.md, testing-plan.md, comparison.md,
-                   litellm.md, adr/0001..0038
-tests/             one test module per source module, 322 tests (+4 PostgreSQL tests when LFG_TEST_DATABASE_URL is set;
-                   the 33 LiteLLM plugin tests skip without the [litellm] extra), FakeProvider in conftest.py
+                   litellm.md, adr/0001..0039
+tests/             one test module per source module, 324 tests (+4 PostgreSQL tests when LFG_TEST_DATABASE_URL is set;
+                   the 35 LiteLLM plugin tests skip without the [litellm] extra), FakeProvider in conftest.py
 ```
 
 ## Behaviour that must not regress
@@ -108,7 +108,9 @@ tests/             one test module per source module, 322 tests (+4 PostgreSQL t
 - Plugin on `/v1/responses` (ADR-0029, measured with Copilot CLI 1.0.114 and VS Code 1.143.1): call types
   `responses` / `aresponses`, the estimate reads `input`, `instructions`, `tools` and
   `max_output_tokens`, marker under `litellm_metadata`, settles from the success event, a
-  rejection speaks as on `/v1/messages`. Other call types (embeddings, images) pass through.
+  rejection speaks as on `/v1/messages`. `/v1/responses/compact` (call types `compact_responses` /
+  `acompact_responses`, ADR-0039, measured on LiteLLM 1.108.0 and 1.112.6) runs the same path.
+  Other call types (embeddings, images) pass through.
 - Pinned keys (ADR-0035, plugin): a LiteLLM key's `finops` metadata block with `pin: true`
   binds the project and use case it carries; a contradicting `X-Project` or `X-Use-Case` is
   403 `project_not_allowed` / `use_case_not_allowed` before the policy check. Without `pin`
@@ -185,7 +187,7 @@ Bias toward caution over speed; for trivial tasks use judgment.
 - `make check` must be green before any commit: ruff (lint + format), mypy `--strict` on
   `src` and `tests`, pytest. Pre-commit is installed by `make install`.
 - Every module has a test module; new behaviour comes with a test in the same change.
-- Every design decision gets an ADR in `docs/adr/` (next number: 0039). ADR-0009 (evaluation
+- Every design decision gets an ADR in `docs/adr/` (next number: 0040). ADR-0009 (evaluation
   replay) is Proposed, not implemented.
 - Decimal for money everywhere; never float.
 - A schema change is a new revision in `migrations/versions` plus the same change in the models

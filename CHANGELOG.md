@@ -14,6 +14,13 @@ is called out here.
   The default image tag is `v<appVersion>`; with the SQLite ledger on a volume the Deployment
   uses `Recreate` and the chart refuses more than one replica. CI lints and renders the chart.
 
+### Fixed
+- LiteLLM plugin: `/v1/responses/compact` passed through without attribution, allow-list,
+  price check or budget and left no ledger row, because LiteLLM gives the route a call type
+  of its own. It now runs the same path as `/v1/responses` (ADR-0039, #115). A compact call
+  without `X-Project`, from a key that carries no default project, is refused with 400 where
+  it was served before.
+
 ## [0.5.3] - 2026-11-20
 
 A second set of prices for long prompts. No schema revision: a database migrated for 0.5.0

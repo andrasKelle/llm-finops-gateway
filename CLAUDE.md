@@ -8,7 +8,7 @@ private.
 `llm-finops-gateway`: an OpenAI-compatible LLM gateway that makes every call attributable
 (team + project, optional use case), prices it from a versioned price book, enforces per-team
 budgets and rate limits as code, and exposes cost and policy data to Prometheus / OpenTelemetry.
-Apache-2.0, maintained by András Kelle (`andrasKelle`). Version `0.5.3` (2026-11-20), first commit pushed
+Apache-2.0, maintained by András Kelle (`andrasKelle`). Version `0.5.4` (2026-12-13), first commit pushed
 2026-10-28, public since 2026-11-13.
 
 Audience: platform / FinOps teams that put the gateway in front of Azure OpenAI, Ollama (on-prem)
@@ -297,6 +297,10 @@ Fixed and merged on 2026-10-28 (PRs #6 and #8), all green since:
 - `v0.5.3` (2026-11-20): a price book row can price a long prompt (`long_prompt`, ADR-0037,
   PR #104); the shipped price book has Haiku's prices above 100K prompt tokens. No schema
   revision.
+- `v0.5.4` (2026-12-13): the Helm chart (ADR-0038, PR #107), `/v1/responses/compact` behind the
+  plugin (ADR-0039, PR #117), the example LiteLLM image on base images that run as non-root
+  (PR #118), the `[litellm]` extra up to LiteLLM `<1.113` (the plugin's routes run on 1.112.6
+  against a fake upstream). No schema revision.
 
 Repository settings: Workflow permissions "Read and write" (needed by `cla` and `release`);
 automatic deletion of merged head branches is on; Discussions, topics, Dependabot alerts and

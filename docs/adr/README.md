@@ -43,6 +43,7 @@ immutable once accepted; a later ADR supersedes an earlier one rather than editi
 | [0036](0036-an-alias-can-name-its-use-case.md) | An alias can name the use case its calls belong to | Accepted |
 | [0037](0037-a-row-can-price-a-long-prompt.md) | A price book row can price a long prompt | Accepted |
 | [0038](0038-a-helm-chart-for-one-gateway.md) | A Helm chart for one gateway | Accepted |
+| [0039](0039-the-compact-route-is-a-responses-call.md) | The compact route is a Responses call | Accepted |
 
 ## Template
 

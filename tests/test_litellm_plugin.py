@@ -846,6 +846,51 @@ async def test_responses_failure_releases_the_reservation(
     assert ledger.counter("customer-support").spent_usd == 0
 
 
+def compact_request(project: str | None = "chat-assistant", **extra: Any) -> dict[str, Any]:
+    """The pre-call data of a `/v1/responses/compact` request as LiteLLM 1.108.0 and 1.112.6
+    hand it over (measured against a fake upstream): `input` and, when the client sends them,
+    `instructions`; no `max_output_tokens`, the proxy's own metadata under `litellm_metadata`."""
+    data = responses_request(project, **extra)
+    del data["tools"], data["stream"]
+    data["litellm_metadata"] = {"endpoint": "/v1/responses/compact"}
+    return data
+
+
+@pytest.mark.parametrize("call_type", ["compact_responses", "acompact_responses"])
+async def test_compact_call_follows_the_rules_of_the_responses_route(
+    plugin: FinOpsPlugin, ledger: Ledger, call_type: str
+) -> None:
+    """LiteLLM gives the compact route a call type of its own (ADR-0039, #115)."""
+    with pytest.raises(HTTPException) as exc:
+        await plugin.async_pre_call_hook(key(), None, compact_request(project=None), call_type)
+    assert exc.value.status_code == 400
+    assert detail_of(exc.value)["code"] == "missing_attribution"
+    with pytest.raises(HTTPException) as exc:
+        await plugin.async_pre_call_hook(
+            key(), None, compact_request(model="gpt-unknown"), call_type
+        )
+    assert exc.value.status_code == 422
+
+    data = await plugin.async_pre_call_hook(key(), None, compact_request(), call_type)
+    assert data is not None
+    assert "metadata" not in data
+    assert data["litellm_metadata"]["finops"]["team"] == "customer-support"
+    # no `max_output_tokens` on this route: the instructions and the budget's
+    # `reserve_output_tokens` make the estimate
+    reserved = ledger.counter("customer-support").reserved_usd
+    assert Decimal("0.00015") < reserved < Decimal("0.0002")
+
+    kwargs, response_obj = responses_success(data)
+    await plugin.async_log_success_event(kwargs, response_obj, None, None)
+    counter = ledger.counter("customer-support")
+    assert counter.reserved_usd == 0 and counter.spent_usd == Decimal("0.0001092")
+    now = datetime.now(UTC)
+    (row,) = ledger.rows(now - timedelta(hours=1), now + timedelta(hours=1))
+    assert (row.team, row.project) == ("customer-support", "chat-assistant")
+    assert (row.provider, row.model) == ("openai", "gpt-4o-mini")
+    assert (row.input_tokens, row.output_tokens, row.cached_input_tokens) == (1200, 7, 1000)
+
+
 async def test_run_id_header_reaches_the_ledger_and_the_response(
     plugin: FinOpsPlugin, ledger: Ledger
 ) -> None:

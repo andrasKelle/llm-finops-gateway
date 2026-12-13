@@ -55,7 +55,10 @@ MESSAGES_CALL_TYPES = frozenset({"anthropic_messages", "aanthropic_messages"})
 # `/v1/responses` (OpenAI Responses API: Copilot with `wireApi` / `apiType` responses,
 # ADR-0029). `input` and `instructions` replace `messages`, and `metadata` is the client's own
 # field here as well.
-RESPONSES_CALL_TYPES = frozenset({"responses", "aresponses"})
+# `/v1/responses/compact` arrives with a call type of its own (ADR-0039).
+RESPONSES_CALL_TYPES = frozenset(
+    {"responses", "aresponses", "compact_responses", "acompact_responses"}
+)
 # On these two routes LiteLLM's own metadata sits under `litellm_metadata`.
 AGENT_CALL_TYPES = MESSAGES_CALL_TYPES | RESPONSES_CALL_TYPES
 PENDING_MAX_AGE_S = 3600.0

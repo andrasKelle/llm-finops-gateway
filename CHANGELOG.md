@@ -20,6 +20,10 @@ is called out here.
   of its own. It now runs the same path as `/v1/responses` (ADR-0039, #115). A compact call
   without `X-Project`, from a key that carries no default project, is refused with 400 where
   it was served before.
+- `examples/litellm/Dockerfile` did not build on LiteLLM images from 1.111.0 on, which run as a
+  non-root user. The example image now runs as root on every base image, as it did on the
+  pinned one: the build can write next to the copied source, and the plugin can keep its
+  SQLite ledger on the volume it shares with the report container (#116).
 
 ## [0.5.3] - 2026-11-20
 
